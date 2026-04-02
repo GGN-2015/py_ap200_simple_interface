@@ -12,7 +12,8 @@ def call_AimooeExt_GetSpecificToolInfo(
     dll: ctypes.CDLL,
     EI: I_ConnectionMethod,
     toolpath: str,
-    toolname_list: list[str]
+    toolname_list: list[str],
+    path_encoding="utf-8"
 ) -> tuple[int, dict]:
     str_max_len = 65536
     
@@ -36,8 +37,8 @@ def call_AimooeExt_GetSpecificToolInfo(
     AimooeExt_GetSpecificToolInfo.restype = None
 
     # Convert Python strings to C-style bytes
-    toolpath_c = toolpath.encode('utf-8')
-    toolname_list_c = "$".join(toolname_list).encode('utf-8')
+    toolpath_c = toolpath.encode(path_encoding)
+    toolname_list_c = "$".join(toolname_list).encode(path_encoding)
 
     while True:
         # Allocate buffer to receive string
@@ -75,8 +76,6 @@ def call_AimooeExt_GetSpecificToolInfo(
 
     # Get Dict
     dict_data = json.loads(info_str)
-    del dict_data["ToolPath"]
-
     return int(result), dict_data
 
 if __name__ == "__main__":

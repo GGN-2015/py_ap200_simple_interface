@@ -1,6 +1,6 @@
 [project]
 name = "py-aimooe-simple-interface"
-version = "0.1.0"
+version = "0.1.1"
 description = "a simple interface package for aimooe AP-200."
 authors = [
     {name = "GGN_2015",email = "neko@jlulug.org"}

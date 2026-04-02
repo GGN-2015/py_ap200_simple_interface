@@ -1,5 +1,6 @@
 from ctypes import cdll
 from typing import Any, Optional
+import atexit
 
 try:
     from . import AimooeExt
@@ -32,10 +33,17 @@ class AimooeExtDrive:
     
     def get_connect_method(self) -> Optional[AimooeExt.I_ConnectionMethod]:
         return self._connect_method
+    
+    # The same with connect
+    def reconnect(self, _connect_method:AimooeExt.I_ConnectionMethod, _ip_addr:Optional[str]=None):
+        self.connect(_connect_method, _ip_addr)
 
     def connect(self, _connect_method:AimooeExt.I_ConnectionMethod, _ip_addr:Optional[str]=None):
         if self._connect_method is not None:
             self.exit()
+
+        # Do clean up when exit
+        atexit.register(self._clean_up)
 
         # _ip_addr must given when I_ETHERNET
         self._connect_method = _connect_method
@@ -56,9 +64,11 @@ class AimooeExtDrive:
             self._connect_method = None
             raise RuntimeError("Can not connect.")
 
+    # Real Exit, Do not call this manually
+    def _clean_up(self):
+        AimooeExt.call_AimooeExt_Exit(self._dll)
+
     def exit(self):
-        if self._connect_method is not None:
-            AimooeExt.call_AimooeExt_Exit(self._dll)
         self._connect_method = None
 
     def get_device_type(self) -> str:
@@ -90,22 +100,32 @@ class AimooeExtDrive:
             raise RuntimeError("Can not get address.")
         return info
 
-    def get_specific_tool_info(self, tool_path:str, tool_list:list[str]) -> dict[str, Any]:
+    def get_specific_tool_info(self, 
+        tool_path:str, tool_list:list[str], path_encoding:str="utf-8") -> dict[str, Any]:
+        
         if self._connect_method is None:
             raise RuntimeError("Connect first.")
         ret, info = AimooeExt.call_AimooeExt_GetSpecificToolInfo(
-            self._dll, self._connect_method, tool_path, tool_list)
+            self._dll, self._connect_method, tool_path, tool_list, path_encoding)
         if ret != 1:
             raise RuntimeError("Can not get info.")
         return info
 
 if __name__ == "__main__":
+    import os
+    DIRNOW = os.path.dirname(os.path.abspath(__file__))
     drive = AimooeExtDrive()
     drive.connect(I_ConnectionMethod.I_USB)
+
     print(drive.get_connect_method())
     print(drive.get_device_type())
     print(drive.get_ip_address())
     print(drive.get_manufacture_info())
     print(drive.get_physical_address())
-    print(drive.get_specific_tool_info("./AimooeExt/AimToolsSample/", ["BONE-1"]))
+
+    print(drive.get_specific_tool_info(
+        os.path.relpath(
+            os.path.join(DIRNOW, "AimooeExt", "AimToolsSample"),
+            os.getcwd()
+        ), ["TEST-1", "BONE-1"]))
     drive.exit()
