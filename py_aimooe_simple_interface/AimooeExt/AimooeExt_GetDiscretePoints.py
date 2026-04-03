@@ -1,6 +1,7 @@
 import ctypes
 from ctypes import cdll
 import json
+from typing import Any
 
 try:
     from .AimooeExt_Connect import I_ConnectionMethod
@@ -10,7 +11,7 @@ except:
 def call_AimooeExt_GetDiscretePoints(
     dll: ctypes.CDLL,
     EI: I_ConnectionMethod
-) -> tuple[int, dict[str, str]]:
+) -> tuple[int, dict[str, Any]]:
     str_max_len = 65536
 
     # 函数原型定义

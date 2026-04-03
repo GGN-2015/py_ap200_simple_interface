@@ -1,6 +1,7 @@
 from ctypes import cdll
 from typing import Any, Optional
 import atexit
+import time
 
 try:
     from . import AimooeExt
@@ -102,7 +103,8 @@ class AimooeExtDrive:
 
     def get_specific_tool_info(self, 
         tool_path:str, tool_list:list[str], path_encoding:str="utf-8") -> dict[str, Any]:
-        
+        begin_time = time.time()
+
         if self._connect_method is None:
             raise RuntimeError("Connect first.")
         ret, info = AimooeExt.call_AimooeExt_GetSpecificToolInfo(
@@ -114,6 +116,9 @@ class AimooeExtDrive:
 
         if ret != 1:
             raise RuntimeError("Can not get info.")
+        
+        end_time = time.time()
+        info["_TimeCost"] = end_time - begin_time
         return info
 
 if __name__ == "__main__":
