@@ -7,7 +7,7 @@ from .AimooeExt_GetManufactureInfo import call_AimooeExt_GetManufactureInfo
 from .AimooeExt_GetPhysicalAddress import call_AimooeExt_GetPhysicalAddress
 from .AimooeExt_GetSpecificToolInfo import call_AimooeExt_GetSpecificToolInfo
 from .AimooeExt_Init import call_AimooeExt_Init
-from .Utils import DLL_PATH
+from .Utils import DLL_PATH, is_windows_x86_64
 
 __all__ = [
     "call_AimooeExt_Connect",
@@ -20,5 +20,6 @@ __all__ = [
     "call_AimooeExt_GetSpecificToolInfo",
     "call_AimooeExt_Init",
     "I_ConnectionMethod",
-    "DLL_PATH"
+    "DLL_PATH",
+    "is_windows_x86_64"
 ]

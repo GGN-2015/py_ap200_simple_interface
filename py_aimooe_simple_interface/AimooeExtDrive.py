@@ -5,10 +5,10 @@ import time
 
 try:
     from . import AimooeExt
-    from .AimooeExt import I_ConnectionMethod
+    from .AimooeExt import I_ConnectionMethod, is_windows_x86_64
 except:
     import AimooeExt
-    from AimooeExt import I_ConnectionMethod
+    from AimooeExt import I_ConnectionMethod, is_windows_x86_64
 
 class AimooeExtDrive:
     _instance = None
@@ -21,6 +21,9 @@ class AimooeExtDrive:
         return cls._instance
     
     def __init__(self) -> None:
+        if not is_windows_x86_64():
+            raise OSError("Only amd64 and windows system are supported.")
+
         # Do not initialize twice
         if hasattr(self, "_connect_method"):
             return
