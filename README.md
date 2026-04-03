@@ -11,7 +11,7 @@ This package can only be installed under windows10/11 and x86-64 ISA.
 curl -L -O "https://github.com/GGN-2015/py_aimooe_simple_interface/releases/download/0.1.3/py_aimooe_simple_interface-0.1.3-py3-none-any.whl"
 
 # 2. install whl file by pip
-pip install py-aimooe-simple-interface-<version_info>.whl
+pip install py_aimooe_simple_interface-<version_info>.whl
 ```
 
 ## Usage
