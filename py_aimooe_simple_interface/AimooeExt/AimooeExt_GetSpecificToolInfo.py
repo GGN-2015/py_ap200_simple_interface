@@ -8,6 +8,12 @@ try:
 except:
     from AimooeExt_Connect import I_ConnectionMethod
 
+def has_non_ascii(s: str) -> bool:
+    for char in s:
+        if ord(char) > 127 or ord(char) < 0:
+            return True
+    return False
+
 def call_AimooeExt_GetSpecificToolInfo(
     dll: ctypes.CDLL,
     EI: I_ConnectionMethod,
@@ -20,6 +26,9 @@ def call_AimooeExt_GetSpecificToolInfo(
     if not os.path.isdir(toolpath):
         raise FileNotFoundError("{toolpath} is not an available path.")
     
+    if has_non_ascii(toolpath):
+        raise ValueError(f"path {toolpath} has non ascii character.")
+
     if not toolpath.endswith(os.sep):
         toolpath += os.sep
 
