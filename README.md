@@ -8,7 +8,7 @@ This package can only be installed under windows10/11 and x86-64 ISA.
 ```bash
 # 1. download whl file from github
 # see https://github.com/GGN-2015/py_aimooe_simple_interface/releases
-wget https://github.com/GGN-2015/py_aimooe_simple_interface/releases/download/0.1.0/py_aimooe_simple_interface-0.1.0-py3-none-any.whl
+curl -L -O "https://github.com/GGN-2015/py_aimooe_simple_interface/releases/download/0.1.2/py_aimooe_simple_interface-0.1.2-py3-none-any.whl"
 
 # 2. install whl file by pip
 pip install py-aimooe-simple-interface-<version_info>.whl
