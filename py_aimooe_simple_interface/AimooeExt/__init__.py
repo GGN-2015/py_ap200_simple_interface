@@ -1,6 +1,7 @@
 from .AimooeExt_Connect import call_AimooeExt_Connect, I_ConnectionMethod
 from .AimooeExt_Exit import call_AimooeExt_Exit
 from .AimooeExt_GetDeviceType import call_AimooeExt_GetDeviceType
+from .AimooeExt_GetDiscretePoints import call_AimooeExt_GetDiscretePoints
 from .AimooeExt_GetIpAddress import call_AimooeExt_GetIpAddress
 from .AimooeExt_GetManufactureInfo import call_AimooeExt_GetManufactureInfo
 from .AimooeExt_GetPhysicalAddress import call_AimooeExt_GetPhysicalAddress
@@ -12,6 +13,7 @@ __all__ = [
     "call_AimooeExt_Connect",
     "call_AimooeExt_Exit",
     "call_AimooeExt_GetDeviceType",
+    "call_AimooeExt_GetDiscretePoints",
     "call_AimooeExt_GetIpAddress",
     "call_AimooeExt_GetManufactureInfo",
     "call_AimooeExt_GetPhysicalAddress",

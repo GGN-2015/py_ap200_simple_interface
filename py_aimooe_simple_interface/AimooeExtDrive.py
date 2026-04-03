@@ -107,6 +107,11 @@ class AimooeExtDrive:
             raise RuntimeError("Connect first.")
         ret, info = AimooeExt.call_AimooeExt_GetSpecificToolInfo(
             self._dll, self._connect_method, tool_path, tool_list, path_encoding)
+        
+        if len(tool_list) == 0:
+            ret, info = AimooeExt.call_AimooeExt_GetDiscretePoints(
+                self._dll, self._connect_method)
+
         if ret != 1:
             raise RuntimeError("Can not get info.")
         return info
@@ -127,5 +132,5 @@ if __name__ == "__main__":
         os.path.relpath(
             os.path.join(DIRNOW, "AimooeExt", "AimToolsSample"),
             os.getcwd()
-        ), ["TEST-1", "BONE-1"]))
+        ), []))
     drive.exit()
