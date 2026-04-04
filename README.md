@@ -55,8 +55,9 @@ print(drive.get_physical_address())
 # path and toolname should not contain special characters
 print(drive.get_specific_tool_info("./py_aimooe_simple_interface/AimooeExt/AimToolsSample/", ["BONE-1"]))
 
-# You can and must reconnect after exit before next use
-drive.exit()
+# You can reconnect after disconnect
+# After disconnect, you must reconnect before next use
+drive.disconnect()
 ```
 
 ### Return value of `drive.get_specific_tool_info`

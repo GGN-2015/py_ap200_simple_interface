@@ -44,7 +44,7 @@ class AimooeExtDrive:
 
     def connect(self, _connect_method:AimooeExt.I_ConnectionMethod, _ip_addr:Optional[str]=None):
         if self._connect_method is not None:
-            self.exit()
+            self.disconnect()
 
         # Do clean up when exit
         atexit.register(self._clean_up)
@@ -72,7 +72,7 @@ class AimooeExtDrive:
     def _clean_up(self):
         AimooeExt.call_AimooeExt_Exit(self._dll)
 
-    def exit(self):
+    def disconnect(self):
         self._connect_method = None
 
     def get_device_type(self) -> str:
@@ -141,4 +141,4 @@ if __name__ == "__main__":
             os.path.join(DIRNOW, "AimooeExt", "AimToolsSample"),
             os.getcwd()
         ), []))
-    drive.exit()
+    drive.disconnect()
