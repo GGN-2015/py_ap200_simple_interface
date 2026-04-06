@@ -1,30 +1,26 @@
-# py_aimooe_simple_interface
+# py_ap200_simple_interface
 a simple interface package for aimooe AP-200.
 
 ## Installation
 
-This package can only be installed under windows10/11 and x86-64 ISA.
+> [!WARNING]
+> This package can only be installed under windows10/11 and x86-64 ISA.
 
 ```bash
-# 1. download whl file from github
-# see https://github.com/GGN-2015/py_aimooe_simple_interface/releases
-curl -L -O "https://github.com/GGN-2015/py_aimooe_simple_interface/releases/download/0.1.3/py_aimooe_simple_interface-0.1.3-py3-none-any.whl"
-
-# 2. install whl file by pip
-pip install py_aimooe_simple_interface-<version_info>.whl
+pip install py_ap200_simple_interface
 ```
 
 ## Usage
 
 ```python
-from py_aimooe_simple_interface import AimooeExtDrive, I_ConnectionMethod
+from py_ap200_simple_interface import AimooeExtDrive, I_ConnectionMethod
 
 # Initialize AimooeExtDrive
 drive = AimooeExtDrive()
 
 # Connect Methods
 # Select from I_USB, I_ETHERNET and I_WIFI
-connect_method = I_ConnectionMethod.I_USB
+connect_method = I_ConnectionMethod.I_WIFI
 
 # USB:
 if connect_method == I_ConnectionMethod.I_USB:
@@ -51,9 +47,9 @@ print(drive.get_ip_address())
 print(drive.get_manufacture_info())
 print(drive.get_physical_address())
 
-# BONE-1 is a specific tool
+# BONE-1 is a sample specific tool
 # path and toolname should not contain special characters
-print(drive.get_specific_tool_info("./py_aimooe_simple_interface/AimooeExt/AimToolsSample/", ["BONE-1"]))
+print(drive.get_specific_tool_info("./py_ap200_simple_interface/AimooeExt/AimToolsSample/", ["BONE-1"]))
 
 # You can reconnect after disconnect
 # After disconnect, you must reconnect before next use
@@ -76,7 +72,7 @@ drive.disconnect()
 
 ```
 {
-	'_ToolPath': './py_aimooe_simple_interface/AimooeExt/AimToolsSample/\\', 
+	'_ToolPath': './py_ap200_simple_interface/AimooeExt/AimToolsSample/\\', 
 	'BONE-1': {
 		'MeanError': 0.1138331070542336, 
 		'RMSError': 0.0003674850158859, 
