@@ -1,144 +1,89 @@
-from ctypes import cdll
-from typing import Any, Optional
 import atexit
+import os
+import threading
 import time
+from ipaddress import IPv4Address
+from typing import Any, Optional
 
-try:
-    from . import AimooeExt
-    from .AimooeExt import I_ConnectionMethod, is_windows_x86_64
-except:
-    import AimooeExt
-    from AimooeExt import I_ConnectionMethod, is_windows_x86_64
+from .AimooeExt import I_ConnectionMethod
+from .AimooeExt.Utils import is_linux_x86_64, is_windows_x86_64
+
+
+def _make_backend():
+    if is_windows_x86_64():
+        from ._windows import WindowsBackend
+
+        return WindowsBackend()
+    if is_linux_x86_64():
+        from ._linux import LinuxBackend
+
+        return LinuxBackend()
+    raise OSError("Aimooe AP-200 requires Windows or Linux with x86-64 Python.")
+
 
 class AimooeExtDrive:
+    """One device session per process, shared by all callers."""
+
     _instance = None
+    _lock = threading.RLock()
 
-    @classmethod
-    def __new__(cls, *args, **kwargs):
-        if cls._instance is None:
-            self = super().__new__(cls)
-            cls._instance = self
-        return cls._instance
-    
-    def __init__(self) -> None:
-        if not is_windows_x86_64():
-            raise OSError("Only amd64 and windows system are supported.")
+    def __new__(cls):
+        with cls._lock:
+            if cls._instance is None:
+                self = super().__new__(cls)
+                self._backend = _make_backend()
+                atexit.register(self.disconnect)
+                cls._instance = self
+            return cls._instance
 
-        # Do not initialize twice
-        if hasattr(self, "_connect_method"):
-            return
-        self._connect_method = None
-        self._dll = cdll.LoadLibrary(AimooeExt.DLL_PATH)
+    def get_connect_method(self) -> Optional[I_ConnectionMethod]:
+        with self._lock:
+            return self._backend.method
 
-        # Try to initialize
-        ret = AimooeExt.call_AimooeExt_Init(self._dll)
-        if ret != 1:
-            raise RuntimeError("Can not initialize.")
-    
-    def get_connect_method(self) -> Optional[AimooeExt.I_ConnectionMethod]:
-        return self._connect_method
-    
-    # The same with connect
-    def reconnect(self, _connect_method:AimooeExt.I_ConnectionMethod, _ip_addr:Optional[str]=None):
+    def reconnect(self, _connect_method: I_ConnectionMethod, _ip_addr: Optional[str] = None):
         self.connect(_connect_method, _ip_addr)
 
-    def connect(self, _connect_method:AimooeExt.I_ConnectionMethod, _ip_addr:Optional[str]=None):
-        if self._connect_method is not None:
-            self.disconnect()
-
-        # Do clean up when exit
-        atexit.register(self._clean_up)
-
-        # _ip_addr must given when I_ETHERNET
-        self._connect_method = _connect_method
-        self._ip_addr = _ip_addr
-        if self._connect_method == I_ConnectionMethod.I_ETHERNET:
-            if self._ip_addr is None:
-                raise ValueError("")
-
-        # unpack _ip_addr
-        ipa, ipb, ipc, ipd = 192, 168, 31, 10
-        if self._ip_addr is not None:
-            ipa, ipb, ipc, ipd = map(int, self._ip_addr.split("."))
-
-        ret = AimooeExt.call_AimooeExt_Connect(
-            self._dll, self._connect_method, ipa, ipb, ipc, ipd)
-
-        if ret != 1:
-            self._connect_method = None
-            raise RuntimeError("Can not connect.")
-
-    # Real Exit, Do not call this manually
-    def _clean_up(self):
-        AimooeExt.call_AimooeExt_Exit(self._dll)
+    def connect(self, _connect_method: I_ConnectionMethod, _ip_addr: Optional[str] = None):
+        if not isinstance(_connect_method, I_ConnectionMethod):
+            raise TypeError("Expected an I_ConnectionMethod.")
+        if _connect_method == I_ConnectionMethod.I_ETHERNET and _ip_addr is None:
+            raise ValueError("Ethernet requires the device's IPv4 address.")
+        ip = IPv4Address(_ip_addr if _ip_addr is not None else "192.168.31.10")
+        with self._lock:
+            if self._backend.method is not None:
+                self._backend.disconnect()
+            self._backend.connect(_connect_method, ip.packed)
 
     def disconnect(self):
-        self._connect_method = None
+        with self._lock:
+            self._backend.disconnect()
+
+    def _connected(self):
+        if self._backend.method is None:
+            raise RuntimeError("Connect first.")
+        return self._backend
 
     def get_device_type(self) -> str:
-        if self._connect_method is None:
-            raise RuntimeError("Connect first.")
-        return AimooeExt.call_AimooeExt_GetDeviceType(self._dll)
-    
+        with self._lock:
+            return self._connected().get_device_type()
+
     def get_ip_address(self) -> str:
-        if self._connect_method is None:
-            raise RuntimeError("Connect first.")
-        return AimooeExt.call_AimooeExt_GetIpAddress(
-            self._dll, self._connect_method)
+        with self._lock:
+            return self._connected().get_ip_address()
 
     def get_manufacture_info(self) -> dict[str, str]:
-        if self._connect_method is None:
-            raise RuntimeError("Connect first.")
-        
-        ret, info = AimooeExt.call_AimooeExt_GetManufactureInfo(
-            self._dll, self._connect_method)
-        if ret != 1:
-            raise RuntimeError("Can not get info.")
-        return info
+        with self._lock:
+            return self._connected().get_manufacture_info()
 
     def get_physical_address(self) -> str:
-        if self._connect_method is None:
-            raise RuntimeError("Connect first.")
-        ret, info = AimooeExt.call_AimooeExt_GetPhysicalAddress(self._dll)
-        if ret != 1:
-            raise RuntimeError("Can not get address.")
+        with self._lock:
+            return self._connected().get_physical_address()
+
+    def get_specific_tool_info(
+        self, tool_path: str, tool_list: list[str], path_encoding: str = "utf-8"
+    ) -> dict[str, Any]:
+        start = time.perf_counter()
+        with self._lock:
+            info = self._connected().read(os.fspath(tool_path), tool_list, path_encoding)
+        info["_TimeCost"] = time.perf_counter() - start
         return info
-
-    def get_specific_tool_info(self, 
-        tool_path:str, tool_list:list[str], path_encoding:str="utf-8") -> dict[str, Any]:
-        begin_time = time.time()
-
-        if self._connect_method is None:
-            raise RuntimeError("Connect first.")
-        ret, info = AimooeExt.call_AimooeExt_GetSpecificToolInfo(
-            self._dll, self._connect_method, tool_path, tool_list, path_encoding)
-        
-        if len(tool_list) == 0:
-            ret, info = AimooeExt.call_AimooeExt_GetDiscretePoints(
-                self._dll, self._connect_method)
-
-        if ret != 1:
-            raise RuntimeError("Can not get info.")
-        
-        end_time = time.time()
-        info["_TimeCost"] = end_time - begin_time
-        return info
-
-if __name__ == "__main__":
-    import os
-    DIRNOW = os.path.dirname(os.path.abspath(__file__))
-    drive = AimooeExtDrive()
-    drive.connect(I_ConnectionMethod.I_USB)
-
-    print(drive.get_connect_method())
-    print(drive.get_device_type())
-    print(drive.get_ip_address())
-    print(drive.get_manufacture_info())
-    print(drive.get_physical_address())
-
-    print(drive.get_specific_tool_info(
-        os.path.relpath(
-            os.path.join(DIRNOW, "AimooeExt", "AimToolsSample"),
-            os.getcwd()
-        ), []))
-    drive.disconnect()

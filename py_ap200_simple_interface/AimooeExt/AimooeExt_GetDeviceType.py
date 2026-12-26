@@ -9,6 +9,10 @@ def call_AimooeExt_GetDeviceType(dll:ctypes.CDLL) -> str:
 
     # Execute the function
     result = int(AimooeExt_GetDeviceType())
+    return device_type_name(result)
+
+
+def device_type_name(result: int) -> str:
     if result == 0:
         return "Basic"
     elif result == 1:

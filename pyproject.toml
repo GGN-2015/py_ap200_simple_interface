@@ -1,21 +1,34 @@
 [project]
 name = "py-ap200-simple-interface"
-version = "0.1.0"
-description = "a simple interface package for aimooe AP-200."
+version = "0.2.0"
+description = "Python interface for the Aimooe AP-200 on Windows and Linux x86-64."
 authors = [
     {name = "GGN_2015",email = "neko@jlulug.org"}
 ]
-license = {text = "MIT"}
+license = "MIT"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
 ]
 classifiers = [
     "Operating System :: Microsoft :: Windows :: Windows 10",
-    "Operating System :: Microsoft :: Windows :: Windows 11"
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Operating System :: POSIX :: Linux"
 ]
-platform = "windows-x86_64"
+
+[project.urls]
+Repository = "https://github.com/GGN-2015/py_ap200_simple_interface"
+Documentation = "https://github.com/GGN-2015/py_ap200_simple_interface/blob/main/README.md"
+Issues = "https://github.com/GGN-2015/py_ap200_simple_interface/issues"
+
+[tool.poetry]
+include = [
+    { path = "py_ap200_simple_interface/linux_driver.cpp", format = ["sdist", "wheel"] },
+    { path = "docs/linux-zh.md", format = "sdist" },
+    { path = "examples/measure_latency.py", format = "sdist" },
+    { path = "tests", format = "sdist" },
+]
 
 [build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
+requires = ["poetry-core>=2.2.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
